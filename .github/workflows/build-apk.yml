@@ -16,8 +16,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build with Gradle Wrapper or Android Build
+      - name: Find and Build with Gradle
         run: |
+          # Find the directory containing build.gradle or settings.gradle
+          PROJECT_DIR=$(find . -name "build.gradle" -o -name "settings.gradle" | head -n 1 | xargs dirname)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Error: No Gradle project found!"
+            exit 1
+          fi
+          echo "Found project directory at: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          
           if [ -f "gradlew" ]; then
             chmod +x gradlew
             ./gradlew assembleDebug
@@ -29,4 +38,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bd-bros-kitchen-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/build/outputs/apk/debug/app-debug.apk'
+
